@@ -92,7 +92,23 @@ body::after {
   stroke: rgba(232,228,212,0.28);
   stroke-width: 1.1;
 }
+/* SGA Institutional Background — Homepage */
+.web-bg {
+  display: none;
+}
 
+body.sga-seal-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("../assets/icons/SGA-Logo-White-solid.svg");
+  background-repeat: no-repeat;
+  background-position: right -180px center;
+  background-size: clamp(600px, 65vw, 1100px);
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 1;
+}
 .page {
   display: none;
   min-height: 100vh;
