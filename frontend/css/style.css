@@ -224,7 +224,11 @@ nav {
   gap: 10px;
   cursor: pointer;
 }
-.nav-logo { width: 28px; height: 28px; }
+.nav-logo {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
 .nav-brand-text { display: flex; align-items: baseline; gap: 6px; }
 .nav-sga {
   font-family: 'Cinzel Decorative', serif;
