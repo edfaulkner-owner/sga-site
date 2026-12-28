@@ -13,7 +13,7 @@
   --bg: #080808;
   --bg2: #111111;
   --text: #D4C5A0;
-  --text-dim: #7A6E58;
+  --text-dim: #B0A58E;
   --white: #F2EAD8;
   --nav-height: 62px;
   --container-padding: clamp(1rem, 4vw, 5rem);
@@ -26,7 +26,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; overscroll-behavior: none; }
 body {
-  font-family: 'EB Garamond', serif;
+  font-family: Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -266,8 +266,8 @@ nav {
 }
 .nav-links a {
   font-family: 'Cinzel', serif;
-  font-size: clamp(0.6rem, 1.5vw, 0.72rem);
-  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
   text-decoration: none;
@@ -368,8 +368,8 @@ nav {
    -------------------------------------------- */
 .btn-primary {
   font-family: 'Cinzel', serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #000;
   background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
@@ -384,8 +384,8 @@ nav {
 }
 .btn-secondary {
   font-family: 'Cinzel', serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
   background: transparent;
@@ -756,11 +756,11 @@ nav {
   min-width: 480px;
 }
 .list-head { border-bottom: 1px solid rgba(201,162,39,0.12); margin-bottom: 0.3rem; }
-.list-head span { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); }
+.list-head span { font-family: Arial, sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
 .mrow { cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.2s; }
 .mrow:hover { background: rgba(201,162,39,0.04); }
-.mrow-id { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--gold); letter-spacing: 0.08em; }
-.mrow-txt { font-size: 0.85rem; color: var(--text-dim); }
+.mrow-id { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.04em; }
+.mrow-txt { font-size: 0.9rem; color: var(--text-dim); }
 .mbadge { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; width: fit-content; }
 .bdoc { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
 .bpend { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
@@ -779,8 +779,8 @@ nav {
 .form-lbl {
   display: block;
   font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
   margin-bottom: 0.5rem;
@@ -791,7 +791,7 @@ nav {
   border: 1px solid rgba(201,162,39,0.2);
   color: var(--white);
   padding: 0.85rem 1rem;
-  font-family: 'EB Garamond', serif;
+  font-family: Arial, sans-serif;
   font-size: 1rem;
   outline: none;
   transition: border-color 0.3s, box-shadow 0.3s;
