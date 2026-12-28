@@ -403,7 +403,7 @@ letter-spacing: 0.08em;
    7. Graded Card
    -------------------------------------------- */
 .graded-card {
-  width: min(280px, 90vw);
+  width: min(390px, 90vw);
   background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
   border: 2px solid rgba(201,162,39,0.3);
   box-shadow: 0 0 60px rgba(201,162,39,0.15), 0 30px 80px rgba(0,0,0,0.8);
@@ -439,7 +439,7 @@ letter-spacing: 0.08em;
 .s3 { background: linear-gradient(135deg, #96CEB4, #FFEAA7); }
 .s4 { background: linear-gradient(135deg, #DDA0DD, #9B59B6); }
 .card-foot { padding: 8px; text-align: center; }
-.card-foot-txt { font-family: 'Cinzel', serif; font-size: 0.45rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
+.card-foot-txt { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
 
 /* --------------------------------------------
    8. Stats Bar
