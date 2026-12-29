@@ -523,9 +523,9 @@ letter-spacing: 0.08em;
    -------------------------------------------- */
 .archive-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 1.5rem;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 0 var(--container-padding) 5rem;
 }
@@ -542,7 +542,7 @@ letter-spacing: 0.08em;
   box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(201,162,39,0.1);
 }
 .archive-thumb {
-  height: 160px;
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -553,12 +553,16 @@ letter-spacing: 0.08em;
 .archive-thumb-bg { position: absolute; inset: 0; opacity: 0.7; transition: transform 0.4s; }
 .archive-card:hover .archive-thumb-bg { transform: scale(1.1); }
 .archive-lbl {
-  padding: 0.9rem 1rem;
+  padding: 1.2rem 1rem;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text);
   border-top: 1px solid rgba(201,162,39,0.1);
   text-align: center;
   transition: color 0.3s;

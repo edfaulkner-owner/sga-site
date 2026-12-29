@@ -2,33 +2,30 @@
 
 // ARCHIVE
 var archiveItems = [
-  { name:'Retro Sticker Set', cat:'sticker', emoji:'&#127918;', bg:'linear-gradient(135deg,#FF6B35,#F7931E)' },
-  { name:'Indie Card Series', cat:'trading', emoji:'&#127183;', bg:'linear-gradient(135deg,#4ECDC4,#2980B9)' },
-  { name:'Wild Specimen', cat:'wild', emoji:'&#127807;', bg:'linear-gradient(135deg,#27AE60,#2ECC71)' },
-  { name:'Vintage TCG Pack', cat:'trading', emoji:'&#9876;', bg:'linear-gradient(135deg,#8E44AD,#9B59B6)' },
-  { name:'Anime Sticker Set', cat:'sticker', emoji:'&#10024;', bg:'linear-gradient(135deg,#E91E63,#FF5722)' },
-  { name:'TCG Booster Pack', cat:'trading', emoji:'&#128302;', bg:'linear-gradient(135deg,#1ABC9C,#16A085)' },
-  { name:'Rare Foil Card', cat:'trading', emoji:'&#128142;', bg:'linear-gradient(135deg,#F39C12,#E74C3C)' },
-  { name:'Miscellaneous Entry', cat:'wild', emoji:'&#129419;', bg:'linear-gradient(135deg,#6C5CE7,#A29BFE)' },
-  { name:'Horror Sticker Sheet', cat:'sticker', emoji:'&#128375;', bg:'linear-gradient(135deg,#2D3436,#636E72)' },
-  { name:'Holographic Series', cat:'sticker', emoji:'&#127752;', bg:'linear-gradient(135deg,#FD79A8,#E84393)' },
-  { name:'Nature Specimen', cat:'wild', emoji:'&#127812;', bg:'linear-gradient(135deg,#55EFC4,#00B894)' },
-  { name:'Sports Card Lot', cat:'trading', emoji:'&#127942;', bg:'linear-gradient(135deg,#FDCB6E,#E17055)' }
+  { name:'Urban Relics', cat:'urban', emoji:'&#127961;', bg:'linear-gradient(135deg,#303030,#181818)' },
+  { name:'Forgotten Relics', cat:'forgotten', emoji:'&#128220;', bg:'linear-gradient(135deg,#303030,#181818)' },
+  { name:'Documented Collections', cat:'documented', emoji:'&#128218;', bg:'linear-gradient(135deg,#303030,#181818)' },
+  { name:'Permanent Collection', cat:'permanent', emoji:'&#128451;', bg:'linear-gradient(135deg,#303030,#181818)' },
+  { name:'Graded Specimens', cat:'graded', emoji:'&#127942;', bg:'linear-gradient(135deg,#303030,#181818)' }
 ];
 
 function renderArchive(filter) {
   var grid = document.getElementById('archive-grid');
+  if (!grid) return;
+
   var items = filter === 'all' ? archiveItems : archiveItems.filter(function(x){ return x.cat === filter; });
   var html = '';
+
   for (var i = 0; i < items.length; i++) {
-    html += '<div class="archive-card">' +
+    html += '<a class="archive-card" href="collection.html?cat=' + items[i].cat + '" style="text-decoration:none;">' +
       '<div class="archive-thumb">' +
         '<div class="archive-thumb-bg" style="background:' + items[i].bg + '"></div>' +
         '<span style="position:relative;z-index:1">' + items[i].emoji + '</span>' +
       '</div>' +
       '<div class="archive-lbl">' + items[i].name + '</div>' +
-    '</div>';
+    '</a>';
   }
+
   grid.innerHTML = html;
 }
 window.renderArchive = renderArchive;

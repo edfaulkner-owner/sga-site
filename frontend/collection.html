@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive — SGA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<svg class="web-bg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+  <g stroke="#C9A227" stroke-width="1.3" stroke-opacity="0.9" fill="none">
+    <g class="web-corner-tl" transform="translate(0,0)"><line x1="0" y1="0" x2="200" y2="70"/><line x1="0" y1="0" x2="150" y2="130"/><line x1="0" y1="0" x2="80" y2="180"/><line x1="0" y1="0" x2="180" y2="50"/><line x1="0" y1="0" x2="120" y2="100"/><line x1="0" y1="0" x2="250" y2="120"/><ellipse cx="0" cy="0" rx="90" ry="55"/><ellipse cx="0" cy="0" rx="155" ry="100"/><ellipse cx="0" cy="0" rx="205" ry="140"/><ellipse cx="0" cy="0" rx="250" ry="165"/></g>
+    <g class="web-corner-br" transform="translate(1400,900)"><line x1="0" y1="0" x2="-200" y2="-70"/><line x1="0" y1="0" x2="-150" y2="-130"/><line x1="0" y1="0" x2="-80" y2="-180"/><ellipse cx="0" cy="0" rx="90" ry="55"/><ellipse cx="0" cy="0" rx="155" ry="100"/><ellipse cx="0" cy="0" rx="205" ry="140"/></g>
+    <g class="web-corner-tr" transform="translate(1400,0)"><line x1="0" y1="0" x2="-170" y2="90"/><line x1="0" y1="0" x2="-110" y2="160"/><ellipse cx="0" cy="0" rx="110" ry="65"/><ellipse cx="0" cy="0" rx="180" ry="115"/></g>
+    <g class="web-corner-bl" transform="translate(0,900)"><line x1="0" y1="0" x2="170" y2="-90"/><line x1="0" y1="0" x2="110" y2="-160"/><line x1="0" y1="0" x2="200" y2="-50"/><line x1="0" y1="0" x2="140" y2="-110"/><line x1="0" y1="0" x2="240" y2="-130"/><ellipse cx="0" cy="0" rx="110" ry="65"/><ellipse cx="0" cy="0" rx="180" ry="115"/><ellipse cx="0" cy="0" rx="240" ry="155"/></g>
+  </g>
+</svg>
+
+<nav>
+  <div class="nav-brand" onclick="window.location.href='index.html'">
+    <img
+  class="nav-logo"
+  src="assets/icons/SGA-Logo-White-solid.svg"
+  alt="Sticker Grading Authority logo"
+>
+    <div class="nav-brand-text">
+      <span class="nav-sga">SGA</span>
+      <span class="nav-full">Sticker Grading Authority&#8482;</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html" id="nav-home">Home</a></li>
+    <li><a href="archive.html" id="nav-archive" class="active">Archive</a></li>
+    <li><a href="machine-registry.html" id="nav-registry">Machine Registry</a></li>
+    <li><a href="about.html" id="nav-about">About</a></li>
+    <li><a href="submit.html" id="nav-submit">Submit</a></li>
+  </ul>
+</nav>
+
+<div class="page active">
+  <div class="page-header">
+    <h2 class="page-title" id="collection-title">SGA Collection</h2>
+    <div class="page-sub" id="collection-description"></div>
+
+    <div style="margin-top:1.5rem;">
+      <a href="archive.html" class="btn-secondary">
+        &larr; Back to Archive
+      </a>
+    </div>
+  </div>
+
+  <div class="archive-grid" id="collection-grid"></div>
+
+  <div id="collection-status" style="text-align:center; padding:3rem 1rem; color:var(--text-dim);">
+    No records currently available.
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var categories = {
+      urban: {
+        name: 'Urban Relics',
+        description: 'Sticker culture documented in its applied environment.'
+      },
+      forgotten: {
+        name: 'Forgotten Relics',
+        description: 'Discarded, detached and abandoned sticker remnants.'
+      },
+      documented: {
+        name: 'Documented Collections',
+        description: 'Privately held specimens and collections documented by SGA.'
+      },
+      permanent: {
+        name: 'Permanent Collection',
+        description: 'Physical specimens acquired and preserved by SGA.'
+      },
+      graded: {
+        name: 'Graded Specimens',
+        description: 'Specimens formally inspected and graded by SGA.'
+      }
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    var category = params.get('cat');
+
+    if (!Object.prototype.hasOwnProperty.call(categories, category)) {
+      window.location.replace('archive.html');
+      return;
+    }
+
+    var collection = categories[category];
+
+    document.getElementById('collection-title').textContent = collection.name;
+    document.getElementById('collection-description').textContent = collection.description;
+    document.title = collection.name + ' — SGA';
+  });
+</script>
+</body>
+</html>
