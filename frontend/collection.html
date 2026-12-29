@@ -40,6 +40,7 @@
 </nav>
 
 <div class="page active">
+
   <div class="page-header">
     <h2 class="page-title" id="collection-title">SGA Collection</h2>
     <div class="page-sub" id="collection-description"></div>
@@ -51,36 +52,94 @@
     </div>
   </div>
 
-  <div class="archive-grid" id="collection-grid"></div>
+  <div class="collection-container">
 
-  <div id="collection-status" style="text-align:center; padding:3rem 1rem; color:var(--text-dim);">
-    No records currently available.
+    <!-- Collection toolbar -->
+    <div class="collection-toolbar">
+
+      <div class="collection-count" id="collection-count"></div>
+
+      <div class="collection-view-toggle">
+        <button
+          type="button"
+          class="collection-view-btn active"
+          id="gallery-view-btn"
+          aria-pressed="true"
+        >
+          Gallery
+        </button>
+
+        <button
+          type="button"
+          class="collection-view-btn"
+          id="catalog-view-btn"
+          aria-pressed="false"
+        >
+          Catalog
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Gallery view -->
+    <div class="collection-gallery" id="collection-gallery"></div>
+
+    <!-- Catalog view -->
+    <div class="collection-catalog" id="collection-catalog" hidden>
+      <table class="collection-table">
+        <thead>
+          <tr>
+            <th scope="col">Image</th>
+            <th scope="col">Record ID</th>
+            <th scope="col">Title</th>
+            <th scope="col" id="catalog-context-heading">Details</th>
+            <th scope="col">Record</th>
+          </tr>
+        </thead>
+        <tbody id="collection-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Empty collection -->
+    <div class="collection-status" id="collection-status" hidden>
+      No records currently available.
+    </div>
+
   </div>
+
 </div>
 
 <script src="js/main.js"></script>
+<script src="js/archive-data.js"></script>
+
 <script>
   document.addEventListener('DOMContentLoaded', function() {
+
     var categories = {
       urban: {
         name: 'Urban Relics',
-        description: 'Sticker culture documented in its applied environment.'
+        description: 'Sticker culture documented in its applied environment.',
+        context: 'Location'
       },
       forgotten: {
         name: 'Forgotten Relics',
-        description: 'Discarded, detached and abandoned sticker remnants.'
+        description: 'Discarded, detached and abandoned sticker remnants.',
+        context: 'Location'
       },
       documented: {
         name: 'Documented Collections',
-        description: 'Privately held specimens and collections documented by SGA.'
+        description: 'Privately held specimens and collections documented by SGA.',
+        context: 'Artist / Brand'
       },
       permanent: {
         name: 'Permanent Collection',
-        description: 'Physical specimens acquired and preserved by SGA.'
+        description: 'Physical specimens acquired and preserved by SGA.',
+        context: 'Artist / Brand'
       },
       graded: {
         name: 'Graded Specimens',
-        description: 'Specimens formally inspected and graded by SGA.'
+        description: 'Specimens formally inspected and graded by SGA.',
+        context: 'Grade'
       }
     };
 
@@ -94,10 +153,190 @@
 
     var collection = categories[category];
 
-    document.getElementById('collection-title').textContent = collection.name;
-    document.getElementById('collection-description').textContent = collection.description;
+    document.getElementById('collection-title').textContent =
+      collection.name;
+
+    document.getElementById('collection-description').textContent =
+      collection.description;
+
     document.title = collection.name + ' — SGA';
+
+    // Retrieve collection records
+
+    var records = (window.sgaRecords || []).filter(function(record) {
+      return record.category === category;
+    });
+
+    var gallery = document.getElementById('collection-gallery');
+    var catalog = document.getElementById('collection-catalog');
+    var tableBody = document.getElementById('collection-table-body');
+    var status = document.getElementById('collection-status');
+    var galleryBtn = document.getElementById('gallery-view-btn');
+    var catalogBtn = document.getElementById('catalog-view-btn');
+
+    document.getElementById('collection-count').textContent =
+      records.length + (records.length === 1 ? ' Record' : ' Records');
+
+    document.getElementById('catalog-context-heading').textContent =
+      collection.context;
+
+    // Retrieve a specific metadata field
+
+    function getField(record, label) {
+      var field = (record.fields || []).find(function(item) {
+        return item.label === label;
+      });
+
+      return field ? field.value : 'Not documented';
+    }
+
+    // Generate specimen photograph
+
+    function createPhoto(record) {
+
+      if (record.primaryPhoto && record.primaryPhoto.src) {
+
+        var image = document.createElement('img');
+
+        image.src = record.primaryPhoto.src;
+        image.alt = record.primaryPhoto.alt || record.title;
+        image.loading = 'lazy';
+
+        return image;
+      }
+
+      var placeholder = document.createElement('span');
+      placeholder.textContent = 'Image unavailable';
+
+      return placeholder;
+    }
+
+    // Render gallery
+
+    function renderGallery() {
+
+      gallery.replaceChildren();
+
+      records.forEach(function(record) {
+
+        var card = document.createElement('a');
+        card.className = 'collection-card';
+        card.href = 'record.html?id=' + encodeURIComponent(record.id);
+
+        var photo = document.createElement('div');
+        photo.className = 'collection-card-photo';
+        photo.appendChild(createPhoto(record));
+
+        var info = document.createElement('div');
+        info.className = 'collection-card-info';
+
+        var id = document.createElement('div');
+        id.className = 'collection-card-id';
+        id.textContent = record.id;
+
+        var title = document.createElement('div');
+        title.className = 'collection-card-title';
+        title.textContent = record.title;
+
+        info.appendChild(id);
+        info.appendChild(title);
+
+        card.appendChild(photo);
+        card.appendChild(info);
+
+        gallery.appendChild(card);
+
+      });
+    }
+
+    // Render catalog
+
+    function renderCatalog() {
+
+      tableBody.replaceChildren();
+
+      records.forEach(function(record) {
+
+        var row = document.createElement('tr');
+
+        var photoCell = document.createElement('td');
+        var photo = document.createElement('div');
+
+        photo.className = 'catalog-thumbnail';
+        photo.appendChild(createPhoto(record));
+        photoCell.appendChild(photo);
+
+        var idCell = document.createElement('td');
+        idCell.className = 'catalog-id';
+        idCell.textContent = record.id;
+
+        var titleCell = document.createElement('td');
+        titleCell.textContent = record.title;
+
+        var contextCell = document.createElement('td');
+        contextCell.textContent = getField(record, collection.context);
+
+        var linkCell = document.createElement('td');
+        var link = document.createElement('a');
+
+        link.className = 'catalog-record-link';
+        link.href = 'record.html?id=' + encodeURIComponent(record.id);
+        link.textContent = 'View Record';
+        link.setAttribute('aria-label', 'View record: ' + record.title);
+
+        linkCell.appendChild(link);
+
+        row.appendChild(photoCell);
+        row.appendChild(idCell);
+        row.appendChild(titleCell);
+        row.appendChild(contextCell);
+        row.appendChild(linkCell);
+
+        tableBody.appendChild(row);
+
+      });
+    }
+
+    // Switch between viewing modes
+
+    function setView(view) {
+
+      var isGallery = view === 'gallery';
+
+      gallery.hidden = !isGallery || records.length === 0;
+      catalog.hidden = isGallery || records.length === 0;
+
+      galleryBtn.classList.toggle('active', isGallery);
+      catalogBtn.classList.toggle('active', !isGallery);
+
+      galleryBtn.setAttribute('aria-pressed', String(isGallery));
+      catalogBtn.setAttribute('aria-pressed', String(!isGallery));
+
+      status.hidden = records.length > 0;
+
+      if (records.length > 0) {
+        if (isGallery) {
+          renderGallery();
+        } else {
+          renderCatalog();
+        }
+      }
+    }
+
+    galleryBtn.addEventListener('click', function() {
+      setView('gallery');
+    });
+
+    catalogBtn.addEventListener('click', function() {
+      setView('catalog');
+    });
+
+    // Default viewing mode
+
+    setView('gallery');
+
   });
 </script>
+
 </body>
 </html>
