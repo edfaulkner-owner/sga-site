@@ -1580,3 +1580,165 @@ letter-spacing: 0.08em;
     max-height: 500px;
   }
 }
+
+/* --------------------------------------------
+   Specimen Image Viewer
+   -------------------------------------------- */
+
+.record-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 96vw;
+  height: 94dvh;
+  max-width: none;
+  max-height: none;
+  padding: 3rem 1rem 1rem;
+  background: #0a0a0a;
+  border: 1px solid rgba(201,162,39,0.3);
+  color: var(--text);
+  overflow: auto;
+}
+
+.record-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-lightbox::backdrop {
+  background: rgba(0,0,0,0.92);
+}
+
+.record-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(94dvh - 7rem);
+  object-fit: contain;
+}
+
+.record-lightbox-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-size: 2rem;
+  cursor: pointer;
+  padding: 0.25rem 0.75rem;
+}
+
+.record-lightbox-caption {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.record-image-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+}/* Catalog thumbnail hover preview */
+
+@media (hover: hover) and (pointer: fine) {
+  
+  .collection-catalog {
+    overflow: visible;
+  }
+  .catalog-thumbnail {
+    position: relative;
+    overflow: visible;
+    cursor: zoom-in;
+  }
+
+  .catalog-thumbnail img {
+    transition: transform 0.2s ease;
+    transform-origin: left center;
+  }
+
+  .catalog-thumbnail:hover {
+    z-index: 50;
+  }
+
+  .catalog-thumbnail:hover img {
+    transform: scale(4);
+    background: #0c0c0c;
+    outline: 1px solid var(--gold);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+  }
+
+}
+/* --------------------------------------------
+   Record Grading Breakdown
+   -------------------------------------------- */
+
+.record-grade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(201,162,39,0.12);
+}
+
+.record-grade-label {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.record-grade-score {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-final-grade {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: rgba(201,162,39,0.04);
+  border: 1px solid rgba(201,162,39,0.2);
+  text-align: center;
+}
+/* Grading score visualization */
+
+.record-grade-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 180px) 1fr 55px;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.record-grade-track {
+  height: 6px;
+  background: rgba(201,162,39,0.08);
+  overflow: hidden;
+}
+
+.record-grade-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(
+    90deg,
+    #80651F,
+    var(--gold)
+  );
+}
+
+.record-grade-score {
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .record-grade-row {
+    grid-template-columns: minmax(90px, 1fr) 1fr 45px;
+    gap: 0.75rem;
+  }
+}
