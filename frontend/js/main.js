@@ -114,9 +114,13 @@ function initMap() {
 
   mapReady = true;
 
-  return d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
-    .then(function(topology) {
+ return Promise.all([
+  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'),
+  d3.xml('assets/icons/SGA-spider-animated.svg')
+]).then(function(results) {
 
+  var topology = results[0];
+  var spiderSource = results[1].documentElement;
       var countries = topojson.feature(
         topology,
         topology.objects.countries
@@ -155,8 +159,12 @@ function initMap() {
         .attr('stroke-width',1.5)
         .attr('vector-effect','non-scaling-stroke');
 
-      var layer = root.append('g')
-        .attr('id','map-markers');
+   var webLayer = root.append('g')
+  .attr('id','map-web')
+  .attr('pointer-events','none');
+
+var layer = root.append('g')
+  .attr('id','map-markers');
 
       var points = machines.map(function(m,i) {
         var p = project(m.lat,m.lon);
@@ -273,23 +281,34 @@ function initMap() {
               var inner = outer.append('g')
                 .attr('class','spider-marker-inner');
 
-              inner.append('rect')
-                .attr('x',-20)
-                .attr('y',-25)
-                .attr('width',40)
-                .attr('height',50)
-                .attr('fill','transparent');
+inner.each(function() {
 
-              inner.append('image')
-                .attr('href','assets/icons/SGA-spider.svg')
-                .attr('x',-20)
-                .attr('y',-25)
-                .attr('width',40)
-                .attr('height',50)
-                .style(
-                  'filter',
-                  'brightness(0) saturate(100%) invert(70%) sepia(76%) saturate(530%) hue-rotate(5deg) brightness(93%) contrast(91%)'
-                );
+  var spider = document.importNode(spiderSource, true);
+
+  spider.setAttribute('x', '-20');
+  spider.setAttribute('y', '-25');
+  spider.setAttribute('width', '40');
+  spider.setAttribute('height', '50');
+  spider.setAttribute('class', 'sga-animated-spider');
+  spider.setAttribute('overflow', 'visible');
+
+  spider.querySelectorAll('defs, title').forEach(function(el) {
+    el.remove();
+  });
+
+  spider.querySelectorAll('g[id]').forEach(function(part) {
+    part.setAttribute('class', 'spider-part ' + part.id);
+    part.removeAttribute('id');
+  });
+
+  spider.querySelectorAll('path').forEach(function(path) {
+    path.removeAttribute('class');
+    path.setAttribute('fill', '#FFD700');
+  });
+
+  this.appendChild(spider);
+
+});
 
               // CLUSTER COUNTS
               inner.filter(g=>g.items.length>1)
@@ -364,6 +383,61 @@ function initMap() {
                 );
             });
         }
+// DYNAMIC WEB CONNECTIONS
+var visibleGroups = levels[level].map(function(g) {
+  return {
+    key: g.key,
+    x: t.applyX(g.x),
+    y: t.applyY(g.y)
+  };
+}).filter(function(g) {
+  return g.x >= 0 && g.x <= 750 &&
+         g.y >= 0 && g.y <= 450;
+});
+
+var connections = [];
+var usedConnections = new Set();
+
+visibleGroups.forEach(function(a) {
+
+  var neighbors = visibleGroups
+    .filter(b => b.key !== a.key)
+    .map(function(b) {
+      return {
+        target: b,
+        distance: Math.hypot(b.x-a.x, b.y-a.y)
+      };
+    })
+    .sort((a,b) => a.distance-b.distance)
+    .slice(0,3);
+
+  neighbors.forEach(function(n) {
+
+    var b = n.target;
+    var key = [a.key,b.key].sort().join('|');
+
+    if (!usedConnections.has(key)) {
+      usedConnections.add(key);
+      connections.push({
+        key: key,
+        a: a,
+        b: b
+      });
+    }
+  });
+});
+
+webLayer.selectAll('line')
+  .data(connections,d=>d.key)
+  .join('line')
+  .attr('x1',d=>d.a.x)
+  .attr('y1',d=>d.a.y)
+  .attr('x2',d=>d.b.x)
+  .attr('y2',d=>d.b.y)
+  .attr('stroke','#C9A227')
+  .attr('stroke-width',1.2)
+  .attr('stroke-opacity',0.4)
+  .attr('vector-effect','non-scaling-stroke');
 
         // CONSTANT MARKER SIZE
         layer.selectAll('g.spider-marker')
