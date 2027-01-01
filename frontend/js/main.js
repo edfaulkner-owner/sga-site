@@ -75,6 +75,7 @@ function renderMachineList() {
 window.renderMachineList = renderMachineList;
 
 function selectMachine(idx) {
+  selectedMachine = idx;
   var m = machines[idx];
   document.getElementById('panel-prompt').style.display = 'none';
   document.getElementById('mi-id').textContent = m.id;
@@ -87,190 +88,332 @@ function selectMachine(idx) {
   document.getElementById('mi-badge').textContent = m.status;
   document.getElementById('machine-info').classList.add('vis');
   var markers = document.querySelectorAll('.spider-marker');
-  for (var i = 0; i < markers.length; i++) { markers[i].classList.remove('active-marker'); }
+  for (var i = 0; i < markers.length; i++) {
+    markers[i].classList.remove('active-marker');
+  }
   var sp = document.getElementById('sp-' + idx);
-  if (sp) { sp.classList.add('active-marker'); }
+  if (sp) {
+    sp.classList.add('active-marker');
+  }
 }
 window.selectMachine = selectMachine;
 
 // MAP
 var mapReady = false;
 var projection = null;
+var selectedMachine = null;
 
 function project(lat, lon) {
-  if (!projection) return null;
-  var p = projection([lon, lat]);
+  var p = projection && projection([lon, lat]);
   return p ? { x: p[0], y: p[1] } : null;
 }
 
-function spiderSVG(cx, cy, idx, delay) {
-  var d = delay.toFixed(2);
-  var cid = 'cg' + idx;
-  var aid = 'ag' + idx;
-  var parts = [];
-  parts.push('<g class="spider-marker" id="sp-' + idx + '"');
-  parts.push(' transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ')"');
-  parts.push(' onmouseenter="onSHover(' + idx + ')"');
-  parts.push(' onmouseleave="onSLeave(' + idx + ')"');
-  parts.push(' onclick="selectMachine(' + idx + ')">');
-  parts.push('<g class="spider-marker-inner">');
-
-  parts.push('<defs>');
-  parts.push('<radialGradient id="' + cid + '" cx="35%" cy="28%" r="65%">');
-  parts.push('<stop offset="0%" stop-color="#EDD04F"/>');
-  parts.push('<stop offset="45%" stop-color="#C9A227"/>');
-  parts.push('<stop offset="100%" stop-color="#6B4F10"/>');
-  parts.push('</radialGradient>');
-  parts.push('<radialGradient id="' + aid + '" cx="35%" cy="28%" r="65%">');
-  parts.push('<stop offset="0%" stop-color="#D4AA2E"/>');
-  parts.push('<stop offset="50%" stop-color="#B8901A"/>');
-  parts.push('<stop offset="100%" stop-color="#5A3C08"/>');
-  parts.push('</radialGradient>');
-  parts.push('</defs>');
-
-  parts.push('<circle class="spider-pulse-ring" cx="0" cy="2" r="5" fill="none" stroke="#C9A227" stroke-width="1.2" style="animation-delay:' + d + 's"/>');
-  parts.push('<ellipse cx="0" cy="8" rx="11" ry="3.5" fill="rgba(0,0,0,0.45)"/>');
-
-  parts.push('<path class="sleg ll4" d="M -5,9 Q -10,14 -14,20 Q -17,24 -16,28" stroke="#B8921F" stroke-width="1.3"/>');
-  parts.push('<path class="sleg ll3" d="M -6,5 Q -13,9 -18,13 Q -22,16 -24,20" stroke="#B8921F" stroke-width="1.4"/>');
-  parts.push('<path class="sleg ll2" d="M -6,1 Q -13,0 -19,3 Q -24,6 -27,9" stroke="#B8921F" stroke-width="1.5"/>');
-  parts.push('<path class="sleg ll1" d="M -5,-3 Q -12,-9 -18,-5 Q -23,-2 -25,2" stroke="#B8921F" stroke-width="1.6"/>');
-  parts.push('<path class="sleg lr4" d="M 5,9 Q 10,14 14,20 Q 17,24 16,28" stroke="#B8921F" stroke-width="1.3"/>');
-  parts.push('<path class="sleg lr3" d="M 6,5 Q 13,9 18,13 Q 22,16 24,20" stroke="#B8921F" stroke-width="1.4"/>');
-  parts.push('<path class="sleg lr2" d="M 6,1 Q 13,0 19,3 Q 24,6 27,9" stroke="#B8921F" stroke-width="1.5"/>');
-  parts.push('<path class="sleg lr1" d="M 5,-3 Q 12,-9 18,-5 Q 23,-2 25,2" stroke="#B8921F" stroke-width="1.6"/>');
-
-  parts.push('<g stroke="#9A7818" stroke-width="0.6" opacity="0.5">');
-  parts.push('<line x1="-13" y1="-7" x2="-14" y2="-9"/>');
-  parts.push('<line x1="-20" y1="-3" x2="-22" y2="-5"/>');
-  parts.push('<line x1="-14" y1="1" x2="-15" y2="-1"/>');
-  parts.push('<line x1="-20" y1="6" x2="-22" y2="4"/>');
-  parts.push('<line x1="13" y1="-7" x2="14" y2="-9"/>');
-  parts.push('<line x1="20" y1="-3" x2="22" y2="-5"/>');
-  parts.push('<line x1="14" y1="1" x2="15" y2="-1"/>');
-  parts.push('<line x1="20" y1="6" x2="22" y2="4"/>');
-  parts.push('</g>');
-
-  parts.push('<path d="M -3,-7 Q -5,-11 -7,-10" stroke="#C9A227" stroke-width="1.2" fill="none"/>');
-  parts.push('<path d="M 3,-7 Q 5,-11 7,-10" stroke="#C9A227" stroke-width="1.2" fill="none"/>');
-
-  parts.push('<g class="spider-ceph">');
-  parts.push('<ellipse cx="0" cy="-2" rx="8" ry="7" fill="url(#' + cid + ')"/>');
-  parts.push('<path d="M 0,-8 Q 0,-2 0,4" stroke="rgba(0,0,0,0.3)" stroke-width="0.8" fill="none"/>');
-  parts.push('<path d="M -4,-6 Q -3,-1 -3,3" stroke="rgba(0,0,0,0.18)" stroke-width="0.5" fill="none"/>');
-  parts.push('<path d="M 4,-6 Q 3,-1 3,3" stroke="rgba(0,0,0,0.18)" stroke-width="0.5" fill="none"/>');
-  parts.push('<ellipse cx="-2" cy="-4" rx="3" ry="2" fill="rgba(255,220,100,0.18)" transform="rotate(-15,-2,-4)"/>');
-  parts.push('</g>');
-
-  parts.push('<g class="spider-abdomen">');
-  parts.push('<ellipse cx="0" cy="11" rx="11" ry="12" fill="url(#' + aid + ')"/>');
-  parts.push('<ellipse cx="0" cy="9" rx="4" ry="3" fill="rgba(180,130,20,0.45)"/>');
-  parts.push('<ellipse cx="0" cy="13" rx="3.5" ry="2.5" fill="rgba(180,130,20,0.35)"/>');
-  parts.push('<ellipse cx="0" cy="17" rx="2.5" ry="2" fill="rgba(180,130,20,0.25)"/>');
-  parts.push('<ellipse cx="-2" cy="7" rx="3.5" ry="2.5" fill="rgba(255,220,100,0.18)" transform="rotate(-10,-2,7)"/>');
-  parts.push('<ellipse cx="0" cy="22" rx="2" ry="1.5" fill="#8B6914"/>');
-  parts.push('</g>');
-
-  parts.push('<circle cx="-2.5" cy="-5" r="1.8" fill="#0d0d0d"/>');
-  parts.push('<circle cx="2.5" cy="-5" r="1.8" fill="#0d0d0d"/>');
-  parts.push('<circle cx="-1.8" cy="-5.7" r="0.55" fill="rgba(255,255,255,0.65)"/>');
-  parts.push('<circle cx="3.2" cy="-5.7" r="0.55" fill="rgba(255,255,255,0.65)"/>');
-  parts.push('<circle cx="-5.5" cy="-4" r="1.1" fill="#0a0a0a"/>');
-  parts.push('<circle cx="5.5" cy="-4" r="1.1" fill="#0a0a0a"/>');
-  parts.push('<circle cx="-4.5" cy="-7" r="0.9" fill="#0a0a0a"/>');
-  parts.push('<circle cx="4.5" cy="-7" r="0.9" fill="#0a0a0a"/>');
-  parts.push('<circle cx="-5.2" cy="-2" r="0.7" fill="#131313"/>');
-  parts.push('<circle cx="5.2" cy="-2" r="0.7" fill="#131313"/>');
-
-  parts.push('<path d="M -2,-8 Q -3,-10 -2.5,-13" stroke="#9A7818" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
-  parts.push('<path d="M 2,-8 Q 3,-10 2.5,-13" stroke="#9A7818" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
-  parts.push('<circle cx="-2.5" cy="-13" r="1.1" fill="#C9A227"/>');
-  parts.push('<circle cx="2.5" cy="-13" r="1.1" fill="#C9A227"/>');
-
-  parts.push('</g></g>');
-  return parts.join('');
-}
-
 function initMap() {
-  if (mapReady) { return Promise.resolve(); }
   var svg = document.getElementById('usa-map');
-  if (!svg) { return Promise.resolve(); }
+  if (!svg || mapReady) return Promise.resolve();
+
   mapReady = true;
-  return d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
+
+  return d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
     .then(function(topology) {
-      var statesJson = topojson.feature(topology, topology.objects.states);
-      projection = d3.geoAlbersUsa().fitSize([750, 450], statesJson);
-      var path = d3.geoPath().projection(projection);
-      var html = '<g id="map-content"><defs><radialGradient id="mapbg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1c1c1c"/><stop offset="100%" stop-color="#111111"/></radialGradient></defs>';
-      html += '<rect x="0" y="0" width="750" height="450" fill="url(#mapbg)" rx="2"/>';
-      html += '<g class="states">';
-      for (var s = 0; s < statesJson.features.length; s++) {
-        var d = path(statesJson.features[s]);
-        if (d) {
-          html += '<path d="' + d + '" fill="#171717" stroke="rgba(201,162,39,0.32)" stroke-width="1.5"/>';
-        }
-      }
-      html += '</g>';
-      html += '<g stroke="rgba(201,162,39,0.07)" stroke-width="0.6" fill="none">';
-      for (var a = 0; a < machines.length; a++) {
-        var pa = project(machines[a].lat, machines[a].lon);
-        if (!pa) continue;
-        for (var b = a + 1; b < machines.length; b++) {
-          var pb = project(machines[b].lat, machines[b].lon);
-          if (!pb) continue;
-          var dist = Math.sqrt(Math.pow(pa.x - pb.x, 2) + Math.pow(pa.y - pb.y, 2));
-          if (dist < 180) {
-            html += '<line x1="' + pa.x.toFixed(1) + '" y1="' + (pa.y + 2).toFixed(1) + '" x2="' + pb.x.toFixed(1) + '" y2="' + (pb.y + 2).toFixed(1) + '"/>';
+
+      var countries = topojson.feature(
+        topology,
+        topology.objects.countries
+      );
+
+      projection = d3.geoNaturalEarth1().fitExtent(
+        [[10,10],[740,440]],
+        {type:'Sphere'}
+      );
+
+      var root = d3.select(svg);
+
+      root.html(
+        '<defs>' +
+        '<radialGradient id="mapbg">' +
+        '<stop offset="0%" stop-color="#1c1c1c"/>' +
+        '<stop offset="100%" stop-color="#111111"/>' +
+        '</radialGradient>' +
+        '</defs>'
+      );
+
+      root.append('rect')
+        .attr('width',750)
+        .attr('height',450)
+        .attr('fill','url(#mapbg)');
+
+      var land = root.append('g')
+        .attr('id','map-content');
+
+      land.selectAll('path')
+        .data(countries.features)
+        .join('path')
+        .attr('d',d3.geoPath(projection))
+        .attr('fill','#171717')
+        .attr('stroke','rgba(201,162,39,0.32)')
+        .attr('stroke-width',1.5)
+        .attr('vector-effect','non-scaling-stroke');
+
+      var layer = root.append('g')
+        .attr('id','map-markers');
+
+      var points = machines.map(function(m,i) {
+        var p = project(m.lat,m.lon);
+        return p && {
+          x:p.x,
+          y:p.y,
+          idx:i
+        };
+      }).filter(Boolean);
+
+      var levels = [];
+
+      // DYNAMIC CLUSTERING
+      function partition(items, radius) {
+        var groups = [];
+
+        items.forEach(function(p) {
+          var g = groups.find(function(g) {
+            return Math.hypot(
+              g.seed.x-p.x,
+              g.seed.y-p.y
+            ) <= radius;
+          });
+
+          if (!g) {
+            g = {seed:p,items:[]};
+            groups.push(g);
           }
-        }
+
+          g.items.push(p);
+        });
+
+        return groups.map(function(g) {
+          return {
+            items:g.items,
+            x:d3.mean(g.items,p=>p.x),
+            y:d3.mean(g.items,p=>p.y),
+            key:g.items.map(p=>p.idx).join('-')
+          };
+        });
       }
-      html += '</g>';
-      for (var i = 0; i < machines.length; i++) {
-        var pos = project(machines[i].lat, machines[i].lon);
-        if (pos) {
-          html += spiderSVG(pos.x, pos.y, i, i * 0.38);
-        }
+
+      levels[0] = partition(points,150);
+
+      for (var l=1;l<=16;l++) {
+        levels[l] = levels[l-1].flatMap(function(g) {
+          return partition(
+            g.items,
+            150/Math.pow(2,l)
+          );
+        });
       }
-      html += '</g>';
-      svg.innerHTML = html;
-      var zoom = d3.zoom().scaleExtent([1, 4]).on('zoom', function(event) {
-        d3.select('#map-content').attr('transform', event.transform);
-      });
-      d3.select('#usa-map').call(zoom);
-      document.getElementById('map-zoom-in').onclick = function() {
-        d3.select('#usa-map').transition().duration(300).call(zoom.scaleBy, 1.3);
-      };
-      document.getElementById('map-zoom-out').onclick = function() {
-        d3.select('#usa-map').transition().duration(300).call(zoom.scaleBy, 0.7);
-      };
-    })
-    .catch(function(err) {
-      console.error('Map load failed:', err);
-      svg.innerHTML = '<rect x="0" y="0" width="750" height="450" fill="#111111" rx="2"/>' +
-        '<text x="375" y="225" text-anchor="middle" fill="rgba(201,162,39,0.6)" font-family="Cinzel,serif" font-size="14">Unable to load map</text>';
+
+      var currentLevel = -1;
+      var zoom;
+
+      // TOOLTIPS
+      function showTip(g,node) {
+        var tt = document.getElementById('stt');
+        var single = g.items.length===1;
+        var m = machines[g.items[0].idx];
+
+        document.getElementById('stt-id').textContent =
+          single ? m.id : g.items.length+' machine records';
+
+        document.getElementById('stt-loc').textContent =
+          single
+          ? m.city+', '+m.state+' · '+m.type
+          : 'Click to zoom or view records';
+
+        var r = node.getBoundingClientRect();
+
+        var parent = (
+          tt.offsetParent || svg.parentElement
+        ).getBoundingClientRect();
+
+        tt.style.left =
+          (r.left-parent.left+r.width/2)+'px';
+
+        tt.style.top =
+          (r.top-parent.top-24)+'px';
+
+        tt.classList.add('vis');
+      }
+
+      function hideTip() {
+        document.getElementById('stt')
+          .classList.remove('vis');
+      }
+
+      // RENDER SPIDER MARKERS
+      function draw(t) {
+
+        land.attr('transform',t);
+        hideTip();
+
+        var level = Math.min(
+          16,
+          Math.max(0,Math.floor(Math.log2(t.k)))
+        );
+
+        if (level !== currentLevel) {
+
+          currentLevel = level;
+
+          var markers = layer
+            .selectAll('g.spider-marker')
+            .data(levels[level],g=>g.key)
+            .join(function(enter) {
+
+              var outer = enter.append('g')
+                .attr('class','spider-marker');
+
+              var inner = outer.append('g')
+                .attr('class','spider-marker-inner');
+
+              inner.append('rect')
+                .attr('x',-20)
+                .attr('y',-25)
+                .attr('width',40)
+                .attr('height',50)
+                .attr('fill','transparent');
+
+              inner.append('image')
+                .attr('href','assets/icons/SGA-spider.svg')
+                .attr('x',-20)
+                .attr('y',-25)
+                .attr('width',40)
+                .attr('height',50)
+                .style(
+                  'filter',
+                  'brightness(0) saturate(100%) invert(70%) sepia(76%) saturate(530%) hue-rotate(5deg) brightness(93%) contrast(91%)'
+                );
+
+              // CLUSTER COUNTS
+              inner.filter(g=>g.items.length>1)
+                .append('text')
+                .attr('x',0)
+                .attr('y',4)
+                .attr('text-anchor','middle')
+                .attr('dominant-baseline','middle')
+                .attr('fill','#111')
+                .attr('stroke','#ffd700')
+                .attr('stroke-width',0.5)
+                .attr('paint-order','stroke')
+                .attr('font-family','Arial')
+                .attr('font-weight','bold')
+                .attr('font-size',g=>g.items.length>=100?8:11)
+                .attr('pointer-events','none')
+                .text(g=>g.items.length);
+
+              return outer;
+            });
+
+          markers
+            .attr('id',g=>
+              g.items.length===1
+              ? 'sp-'+g.items[0].idx
+              : 'cluster-'+g.key
+            )
+            .style('transition','filter 0.3s')
+
+            .on('mouseenter',function(e,g) {
+              showTip(g,this);
+            })
+
+            .on('mouseleave',hideTip)
+
+            .on('click',function(e,g) {
+
+              e.stopPropagation();
+              hideTip();
+
+              if(g.items.length===1) {
+                selectMachine(g.items[0].idx);
+                return;
+              }
+
+              var next = currentLevel+1;
+
+              while(
+                next<=16 &&
+                levels[next].some(h=>h.key===g.key)
+              ) {
+                next++;
+              }
+
+              if(next>16) {
+                document.getElementById('machine-list')
+                  .scrollIntoView({
+                    behavior:'smooth',
+                    block:'center'
+                  });
+                return;
+              }
+
+              root.transition()
+                .duration(400)
+                .call(
+                  zoom.transform,
+                  d3.zoomIdentity
+                    .translate(375,225)
+                    .scale(Math.pow(2,next))
+                    .translate(-g.x,-g.y)
+                );
+            });
+        }
+
+        // CONSTANT MARKER SIZE
+        layer.selectAll('g.spider-marker')
+          .attr('transform',g=>
+            'translate('+t.applyX(g.x)+','+
+            t.applyY(g.y)+')'
+          )
+          .classed('active-marker',g=>
+            g.items.some(p=>p.idx===selectedMachine)
+          );
+      }
+
+      // ZOOM CONTROLS
+      zoom = d3.zoom()
+        .scaleExtent([1,65536])
+        .on('zoom',e=>draw(e.transform));
+
+      root.call(zoom)
+        .on('wheel.zoom',null)
+        .on('dblclick.zoom',null);
+
+      document.getElementById('map-zoom-in')
+        .onclick = function() {
+          root.transition()
+            .duration(300)
+            .call(zoom.scaleBy,2);
+        };
+
+      document.getElementById('map-zoom-out')
+        .onclick = function() {
+          root.transition()
+            .duration(300)
+            .call(zoom.scaleBy,0.5);
+        };
+
+      draw(d3.zoomIdentity);
+
+    }).catch(function(err) {
+
+      mapReady=false;
+      console.error('Map load failed:',err);
+
+      svg.innerHTML =
+        '<rect width="750" height="450" fill="#111111"/>' +
+        '<text x="375" y="225" text-anchor="middle" fill="#C9A227">' +
+        'Unable to load map' +
+        '</text>';
     });
 }
+
 window.initMap = initMap;
-
-function onSHover(idx) {
-  var m = machines[idx];
-  var tt = document.getElementById('stt');
-  document.getElementById('stt-id').textContent = m.id;
-  document.getElementById('stt-loc').textContent = m.city + ', ' + m.state + ' \u00b7 ' + m.type;
-  var mapEl = document.getElementById('usa-map');
-  var rect = mapEl.getBoundingClientRect();
-  var vb = mapEl.viewBox.baseVal;
-  var pos = project(m.lat, m.lon);
-  if (!pos) return;
-  tt.style.left = ((pos.x / 750) * rect.width + 22) + 'px';
-  tt.style.top = ((pos.y / 450) * rect.height - 24) + 'px';
-  tt.classList.add('vis');
-}
-window.onSHover = onSHover;
-
-function onSLeave(idx) {
-  document.getElementById('stt').classList.remove('vis');
-}
-window.onSLeave = onSLeave;
 
 })();
