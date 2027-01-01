@@ -96,9 +96,12 @@ function selectMachine(idx) {
     markers[i].classList.remove('active-marker');
   }
   var sp = document.getElementById('sp-' + idx);
-  if (sp) {
+   if (sp) {
     sp.classList.add('active-marker');
   }
+
+  saveMapState();
+
 }
 window.selectMachine = selectMachine;
 
@@ -106,6 +109,33 @@ window.selectMachine = selectMachine;
 var mapReady = false;
 var projection = null;
 var selectedMachine = null;
+
+var mapStateKey = 'sga-registry-map-state';
+
+function saveMapState() {
+
+  var svg = document.getElementById('usa-map');
+  if (!svg || !mapReady) return;
+
+  var t = d3.zoomTransform(svg);
+
+  try {
+    sessionStorage.setItem(
+      mapStateKey,
+      JSON.stringify({
+        x: t.x,
+        y: t.y,
+        k: t.k,
+        selectedId: selectedMachine !== null
+          ? machines[selectedMachine].id
+          : null
+      })
+    );
+  } catch (err) {
+    console.warn('Unable to save map state:', err);
+  }
+
+}
 
 function project(lat, lon) {
   var p = projection && projection([lon, lat]);
@@ -481,30 +511,105 @@ webLayer.selectAll('line')
           );
       }
 
-      // ZOOM CONTROLS
-      zoom = d3.zoom()
-        .scaleExtent([1,65536])
-        .on('zoom',e=>draw(e.transform));
+    
+// ZOOM CONTROLS
+zoom = d3.zoom()
+  .scaleExtent([1,65536])
+  .on('zoom', function(e) {
+    draw(e.transform);
+  })
+  .on('end', function() {
+    saveMapState();
+  });
 
-      root.call(zoom)
-        .on('wheel.zoom',null)
-        .on('dblclick.zoom',null);
+root.call(zoom)
+  .on('wheel.zoom',null)
+  .on('dblclick.zoom',null);
 
-      document.getElementById('map-zoom-in')
-        .onclick = function() {
-          root.transition()
-            .duration(300)
-            .call(zoom.scaleBy,2);
-        };
+document.getElementById('map-zoom-in')
+  .onclick = function() {
+    root.transition()
+      .duration(300)
+      .call(zoom.scaleBy,2);
+  };
 
-      document.getElementById('map-zoom-out')
-        .onclick = function() {
-          root.transition()
-            .duration(300)
-            .call(zoom.scaleBy,0.5);
-        };
+document.getElementById('map-zoom-out')
+  .onclick = function() {
+    root.transition()
+      .duration(300)
+      .call(zoom.scaleBy,0.5);
+  };
 
-      draw(d3.zoomIdentity);
+// RESET MAP
+document.getElementById('map-reset')
+  .onclick = function() {
+
+    selectedMachine = null;
+
+    document.getElementById('machine-info')
+      .classList.remove('vis');
+
+    document.getElementById('panel-prompt')
+      .style.display = '';
+
+    hideTip();
+
+    root.interrupt();
+
+    root.transition()
+      .duration(500)
+      .call(zoom.transform, d3.zoomIdentity);
+
+  };
+
+// SAVE BEFORE LEAVING
+window.addEventListener('pagehide', saveMapState);
+
+// RESTORE PREVIOUS MAP STATE
+var savedState = null;
+
+try {
+  savedState = JSON.parse(
+    sessionStorage.getItem(mapStateKey)
+  );
+} catch (err) {
+  console.warn('Unable to restore map state:', err);
+}
+
+if (
+  savedState &&
+  Number.isFinite(savedState.x) &&
+  Number.isFinite(savedState.y) &&
+  Number.isFinite(savedState.k) &&
+  savedState.k >= 1 &&
+  savedState.k <= 65536
+) {
+
+  var restoredIndex = machines.findIndex(function(m) {
+    return m.id === savedState.selectedId;
+  });
+
+  selectedMachine = restoredIndex >= 0
+    ? restoredIndex
+    : null;
+
+  root.call(
+    zoom.transform,
+    d3.zoomIdentity
+      .translate(savedState.x, savedState.y)
+      .scale(savedState.k)
+  );
+
+  if (selectedMachine !== null) {
+    selectMachine(selectedMachine);
+  }
+
+} else {
+
+  draw(d3.zoomIdentity);
+
+}
+
 
     }).catch(function(err) {
 
