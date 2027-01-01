@@ -80,37 +80,168 @@
 
   ]);
 
-  // Machine specifications
-  renderFields('record-specifications', [
+ // Machine specifications
+renderFields('record-specifications', [
 
-    {
-      label: 'Manufacturer',
-      value: machine.manufacturer
-    },
-    {
-      label: 'Model',
-      value: machine.model
-    },
-    {
-      label: 'Total Slots',
-      value: machine.slots
-    },
-    {
-      label: 'Sticker Slots',
-      value: machine.stickerSlots
-    },
-    {
-      label: 'Vend Price',
-      value: machine.price
-    }
+  {
+    label: 'Total Slots',
+    value: machine.slots
+  },
+  {
+    label: 'Sticker Slots',
+    value: machine.stickerSlots
+  },
+  {
+    label: 'Vend Price',
+    value: machine.price
+  }
 
-  ]);
+]);
 
   // Observations
   setText(
     'record-observations',
     machine.notes || 'No observations recorded.'
   );
+
+  // Machine location map
+var mapElement = document.getElementById('machine-location-map');
+var directions = document.getElementById('machine-directions');
+
+var validLocation =
+  machine.lat != null &&
+  machine.lon != null &&
+  machine.lat !== '' &&
+  machine.lon !== '' &&
+  Number.isFinite(Number(machine.lat)) &&
+  Number.isFinite(Number(machine.lon)) &&
+  Math.abs(Number(machine.lat)) <= 90 &&
+  Math.abs(Number(machine.lon)) <= 180;
+
+if (validLocation) {
+
+  var lat = Number(machine.lat);
+  var lon = Number(machine.lon);
+
+  var exactLocation = machine.locationAccuracy === 'exact';
+
+  setText(
+    'machine-location-accuracy',
+    exactLocation
+      ? 'Documented machine location'
+      : 'Approximate machine location'
+  );
+
+  directions.href =
+    'https://www.google.com/maps/dir/?api=1&destination=' +
+    encodeURIComponent(lat + ',' + lon);
+
+  directions.hidden = false;
+
+  if (typeof L !== 'undefined') {
+
+    var locationMap = L.map('machine-location-map', {
+      scrollWheelZoom: false,
+      zoomControl: true,
+      attributionControl: true
+    }).setView(
+      [lat, lon],
+      exactLocation ? 17 : 14
+    );
+
+L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }
+).addTo(locationMap);
+
+    var spiderIcon = L.divIcon({
+      className: 'machine-location-marker',
+      html: '<img src="assets/icons/SGA-spider.svg" alt="Machine location">',
+      iconSize: [40, 50],
+      iconAnchor: [20, 25]
+    });
+
+    var marker = L.marker([lat, lon], {
+      icon: spiderIcon,
+      title: machine.id
+    }).addTo(locationMap);
+
+    // Load independently animated spider components
+    fetch('assets/icons/SGA-spider-animated.svg')
+      .then(function(response) {
+        if (!response.ok) throw new Error('SVG unavailable');
+        return response.text();
+      })
+      .then(function(source) {
+
+        var parsed = new DOMParser()
+          .parseFromString(source, 'image/svg+xml');
+
+        if (parsed.querySelector('parsererror')) {
+          throw new Error('Invalid SVG');
+        }
+
+        var spider = document.importNode(
+          parsed.documentElement,
+          true
+        );
+
+        spider.setAttribute('width', '40');
+        spider.setAttribute('height', '50');
+        spider.setAttribute('class', 'sga-animated-spider');
+        spider.setAttribute('overflow', 'visible');
+
+        spider.querySelectorAll('defs, title')
+          .forEach(function(el) {
+            el.remove();
+          });
+
+        spider.querySelectorAll('g[id]')
+          .forEach(function(part) {
+            part.setAttribute(
+              'class',
+              'spider-part ' + part.id
+            );
+            part.removeAttribute('id');
+          });
+
+        spider.querySelectorAll('path')
+          .forEach(function(path) {
+            path.removeAttribute('class');
+            path.setAttribute('fill', '#FFD700');
+          });
+
+        var markerElement = marker.getElement();
+
+        if (markerElement) {
+          markerElement.replaceChildren(spider);
+        }
+
+      })
+      .catch(function(err) {
+        console.warn('Using static location marker:', err);
+      });
+
+  } else {
+
+    mapElement.textContent = 'Map temporarily unavailable.';
+
+  }
+
+} else {
+
+  mapElement.textContent = 'Location not documented.';
+
+  setText(
+    'machine-location-accuracy',
+    'Coordinates are not available for this record.'
+  );
+
+}
 
   // Development verification
   setText(

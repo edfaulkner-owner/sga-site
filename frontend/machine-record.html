@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Machine Record — SGA</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -69,20 +73,38 @@
 
     </div>
 
-    <!-- Machine specifications and observations -->
-    <div class="record-secondary">
+  <!-- Machine specifications and location -->
+<div class="record-secondary">
 
-      <section class="record-panel">
-        <h3 class="record-panel-title">Machine Specifications</h3>
-        <dl class="record-fields" id="record-specifications"></dl>
-      </section>
+  <section class="record-panel">
+    <h3 class="record-panel-title">Machine Specifications</h3>
+    <dl class="record-fields" id="record-specifications"></dl>
 
-      <section class="record-panel">
-        <h3 class="record-panel-title">Observations</h3>
-        <div class="record-copy" id="record-observations"></div>
-      </section>
-
+    <div class="machine-observations">
+      <h3 class="record-panel-title">Observations</h3>
+      <div class="record-copy" id="record-observations"></div>
     </div>
+  </section>
+
+  <section class="record-panel">
+    <h3 class="record-panel-title">Machine Location</h3>
+
+    <div id="machine-location-map"></div>
+
+    <div class="machine-location-caption"
+         id="machine-location-accuracy">
+    </div>
+
+    <a id="machine-directions"
+       class="btn-secondary"
+       target="_blank"
+       rel="noopener noreferrer"
+       hidden>
+      Get Directions
+    </a>
+  </section>
+
+</div>
 
     <!-- Additional photographs -->
     <section class="record-panel" id="record-details-panel" hidden>
@@ -133,6 +155,7 @@
 
 </dialog>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/main.js"></script>
 <script src="js/machine-record.js"></script>
 

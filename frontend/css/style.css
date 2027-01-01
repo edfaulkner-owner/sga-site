@@ -1939,3 +1939,72 @@ letter-spacing: 0.08em;
     animation: none;
   }
 }
+/* MACHINE RECORD — LOCATION AND OBSERVATIONS */
+
+.machine-observations {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(201,162,39,0.2);
+}
+
+#machine-location-map {
+  width: 100%;
+  height: 320px;
+  background: #111;
+  border: 1px solid rgba(201,162,39,0.2);
+  color: var(--text-dim);
+}
+
+.machine-location-caption {
+  margin: 0.8rem 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+#machine-directions:not([hidden]) {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.machine-location-marker {
+  background: transparent;
+  border: none;
+  filter: drop-shadow(0 0 6px rgba(255,215,0,0.65));
+}
+
+.machine-location-marker img {
+  width: 40px;
+  height: 50px;
+  filter: brightness(0) saturate(100%)
+          invert(70%) sepia(76%) saturate(530%)
+          hue-rotate(5deg) brightness(93%) contrast(91%);
+}
+
+.machine-location-marker:hover .spider-part {
+  animation-play-state: paused;
+}
+
+#machine-location-map .leaflet-control-zoom a {
+  background: #171717;
+  color: #C9A227;
+  border-color: rgba(201,162,39,0.2);
+}
+
+#machine-location-map .leaflet-control-attribution {
+  background: rgba(17,17,17,0.85);
+  color: #aaa;
+  font-size: 9px;
+}
+
+#machine-location-map .leaflet-control-attribution a {
+  color: #C9A227;
+}
+/* Machine location — dark street map */
+
+#machine-location-map .leaflet-tile-pane {
+  filter: invert(100%)
+          hue-rotate(180deg)
+          grayscale(100%)
+          brightness(85%)
+          contrast(90%);
+}
