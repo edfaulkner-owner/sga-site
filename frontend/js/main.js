@@ -56,7 +56,7 @@ var machines = [
   { id:'SGA-MCh-MN-014', city:'Minneapolis', state:'MN', lat:44.98, lon:-93.27, type:'Sticker', status:'Documented', date:'09/20/2025', notes:'Mall of America, west wing' },
   { id:'SGA-MCh-OH-015', city:'Columbus', state:'OH', lat:39.96, lon:-82.99, type:'Trading', status:'Documented', date:'09/01/2025', notes:'Game shop near OSU' }
 ];
-
+window.sgaMachines = machines;
 function renderMachineList() {
   var bmap = { 'Documented':'bdoc', 'Pending':'bpend', 'Inactive':'binact' };
   var html = '';
@@ -77,6 +77,10 @@ window.renderMachineList = renderMachineList;
 function selectMachine(idx) {
   selectedMachine = idx;
   var m = machines[idx];
+  document.getElementById('mi-full-record').onclick = function() {
+  window.location.href =
+    'machine-record.html?id=' + encodeURIComponent(m.id);
+};
   document.getElementById('panel-prompt').style.display = 'none';
   document.getElementById('mi-id').textContent = m.id;
   document.getElementById('mi-loc').textContent = m.city + ', ' + m.state;

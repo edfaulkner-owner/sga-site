@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Record — SGA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand" onclick="window.location.href='index.html'">
+    <img
+      class="nav-logo"
+      src="assets/icons/SGA-Logo-White-solid.svg"
+      alt="Sticker Grading Authority logo"
+    >
+    <div class="nav-brand-text">
+      <span class="nav-sga">SGA</span>
+      <span class="nav-full">Sticker Grading Authority&#8482;</span>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="index.html" id="nav-home">Home</a></li>
+    <li><a href="archive.html" id="nav-archive">Archive</a></li>
+    <li><a href="machine-registry.html" id="nav-registry" class="active">Machine Registry</a></li>
+    <li><a href="about.html" id="nav-about">About</a></li>
+    <li><a href="submit.html" id="nav-submit">Submit</a></li>
+  </ul>
+</nav>
+
+<div class="page active">
+
+  <div class="record-container">
+
+    <!-- Navigation -->
+    <div class="record-navigation">
+      <a href="machine-registry.html" class="btn-secondary">
+        &larr; Back to Machine Registry
+      </a>
+    </div>
+
+    <!-- Record heading -->
+    <div class="record-heading">
+      <div class="record-eyebrow">SGA Machine Registry Record</div>
+      <h2 class="record-title" id="record-title">Machine Record</h2>
+      <div class="record-id" id="record-id"></div>
+    </div>
+
+    <!-- Primary machine display -->
+    <div class="record-main">
+
+      <section class="record-panel record-photo-panel">
+        <div class="record-primary-photo" id="record-primary-photo">
+          <span>Photograph Not Available</span>
+        </div>
+        <div class="record-photo-caption" id="record-photo-caption">
+          Primary Machine Photograph
+        </div>
+      </section>
+
+      <section class="record-panel">
+        <h3 class="record-panel-title">Machine Information</h3>
+        <dl class="record-fields" id="record-fields"></dl>
+      </section>
+
+    </div>
+
+    <!-- Machine specifications and observations -->
+    <div class="record-secondary">
+
+      <section class="record-panel">
+        <h3 class="record-panel-title">Machine Specifications</h3>
+        <dl class="record-fields" id="record-specifications"></dl>
+      </section>
+
+      <section class="record-panel">
+        <h3 class="record-panel-title">Observations</h3>
+        <div class="record-copy" id="record-observations"></div>
+      </section>
+
+    </div>
+
+    <!-- Additional photographs -->
+    <section class="record-panel" id="record-details-panel" hidden>
+      <h3 class="record-panel-title">Detail Images</h3>
+      <div class="record-detail-grid" id="record-detail-grid"></div>
+    </section>
+
+    <!-- Documentation and verification -->
+    <section class="record-panel record-verification">
+      <img
+        class="record-seal"
+        src="assets/icons/SGA-Logo-White-solid.svg"
+        alt="SGA Seal"
+      >
+      <div>
+        <h3 class="record-panel-title">SGA Registry Documentation</h3>
+        <div id="record-verification"></div>
+      </div>
+    </section>
+
+    <!-- Institutional footer -->
+    <div class="record-footer">
+      Recorded &bull; Not Valued
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Machine image viewer -->
+<dialog class="record-lightbox" id="record-lightbox">
+
+  <button
+    type="button"
+    class="record-lightbox-close"
+    id="record-lightbox-close"
+    aria-label="Close image viewer"
+  >
+    &times;
+  </button>
+
+  <img id="record-lightbox-image" alt="">
+
+  <div
+    class="record-lightbox-caption"
+    id="record-lightbox-caption"
+  ></div>
+
+</dialog>
+
+<script src="js/main.js"></script>
+<script src="js/machine-record.js"></script>
+
+</body>
+</html>
