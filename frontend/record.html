@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Archive — SGA</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -91,6 +93,25 @@
 
     </div>
 
+<!-- Conditional observation location -->
+
+<section class="record-panel"
+         id="record-location-panel" hidden>
+
+  <h3 class="record-panel-title">
+    Observation Location
+  </h3>
+
+  <div id="record-location-map"></div>
+
+  <div class="record-location-notice">
+    Approximate observation location.
+    Documentation does not imply public access
+    or permission to enter the property.
+  </div>
+
+</section>
+
     <!-- Conditional grading information -->
     <section class="record-panel" id="record-grading-panel" hidden>
       <h3 class="record-panel-title">Grading Breakdown</h3>
@@ -148,8 +169,8 @@
 
 </dialog>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/main.js"></script>
 <script src="js/archive-data.js"></script>
+<script src="js/location-map.js"></script>
 <script src="js/record.js"></script>
-</body>
-</html>

@@ -8,6 +8,11 @@ window.sgaRecords = [
     id: 'TEST-000001',
     title: 'Sticker-Covered Door',
     category: 'urban',
+    publicLocation: {
+  lat: 40.14,
+  lon: -74.82,
+  radius: 750
+},
     classification: 'Urban Relics',
     status: 'Development Preview',
 

@@ -142,6 +142,43 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('record-observations').textContent =
     record.observations || 'No additional observations.';
  
+// Conditional observation location map
+
+var publicLocation = record.publicLocation;
+
+var showLocation =
+  (record.category === 'urban' ||
+   record.category === 'forgotten') &&
+  publicLocation &&
+  window.sgaLocationMap &&
+  window.sgaLocationMap.validCoordinates(
+    publicLocation.lat,
+    publicLocation.lon
+  );
+
+if (showLocation) {
+
+  document.getElementById(
+    'record-location-panel'
+  ).hidden = false;
+
+  window.sgaLocationMap.render({
+
+    elementId: 'record-location-map',
+
+    lat: publicLocation.lat,
+    lon: publicLocation.lon,
+
+    approximate: true,
+
+    radius: publicLocation.radius || 750,
+
+    title: 'Approximate Observation Location'
+
+  });
+
+}
+
     // Conditional grading breakdown
 
   if (record.grading) {
