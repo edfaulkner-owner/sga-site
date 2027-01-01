@@ -116,11 +116,17 @@ function initMap() {
 
  return Promise.all([
   d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'),
-  d3.xml('assets/icons/SGA-spider-animated.svg')
+  d3.xml('assets/icons/SGA-spider-animated.svg'),
+  d3.json('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces_lines.geojson')
+    .catch(function(err) {
+      console.warn('Regional boundaries unavailable:', err);
+      return {type:'FeatureCollection', features:[]};
+    })
 ]).then(function(results) {
 
   var topology = results[0];
   var spiderSource = results[1].documentElement;
+  var regionalBoundaries = results[2];
       var countries = topojson.feature(
         topology,
         topology.objects.countries
@@ -158,6 +164,21 @@ function initMap() {
         .attr('stroke','rgba(201,162,39,0.32)')
         .attr('stroke-width',1.5)
         .attr('vector-effect','non-scaling-stroke');
+// STATE AND PROVINCIAL BOUNDARIES
+var regionalLayer = land.append('g')
+  .attr('id','regional-boundaries')
+  .attr('pointer-events','none')
+  .attr('display','none');
+
+regionalLayer.selectAll('path')
+  .data(regionalBoundaries.features)
+  .join('path')
+  .attr('d',d3.geoPath(projection))
+  .attr('fill','none')
+  .attr('stroke','#C9A227')
+  .attr('stroke-width',0.65)
+  .attr('stroke-opacity',0.35)
+  .attr('vector-effect','non-scaling-stroke');
 
    var webLayer = root.append('g')
   .attr('id','map-web')
@@ -256,10 +277,16 @@ var layer = root.append('g')
       }
 
       // RENDER SPIDER MARKERS
-      function draw(t) {
+function draw(t) {
 
-        land.attr('transform',t);
-        hideTip();
+  land.attr('transform',t);
+
+  regionalLayer.attr(
+    'display',
+    t.k >= 4 ? null : 'none'
+  );
+
+  hideTip();
 
         var level = Math.min(
           16,
