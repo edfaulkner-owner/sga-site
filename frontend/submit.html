@@ -44,37 +44,170 @@
     <h2 class="page-title">Submit an Entry</h2>
     <div class="page-sub">Contribute to the Archive</div>
   </div>
-  <div class="submit-container">
-    <div class="form-row">
-      <div class="form-group"><label class="form-lbl">Your Name</label><input type="text" class="form-input" placeholder="Full name"></div>
-      <div class="form-group"><label class="form-lbl">Email Address</label><input type="email" class="form-input" placeholder="your@email.com"></div>
+ 
+<div class="submit-container">
+
+  <div class="form-group">
+    <label class="form-lbl">What are you documenting?</label>
+
+    <div class="submission-types">
+
+      <button type="button" class="submission-type"
+              data-type="urban">
+        <strong>Urban Relics</strong>
+        <span>Applied stickers and sticker-covered surfaces.</span>
+      </button>
+
+      <button type="button" class="submission-type"
+              data-type="forgotten">
+        <strong>Forgotten Relics</strong>
+        <span>Discarded, detached or abandoned stickers.</span>
+      </button>
+
+      <button type="button" class="submission-type"
+              data-type="collection">
+        <strong>Documented Collections</strong>
+        <span>Stickers and privately held collections.</span>
+      </button>
+
+      <button type="button" class="submission-type"
+              data-type="machine">
+        <strong>Machine Registry</strong>
+        <span>Sticker vending machines and their locations.</span>
+      </button>
+
     </div>
-    <div class="form-group">
-      <label class="form-lbl">Entry Type</label>
-      <select class="form-select form-input">
-        <option value="">Select type...</option>
-        <option>Sticker Set</option><option>Trading Card Pack</option>
-        <option>Wild Specimen</option><option>Vending Machine</option><option>Rare / Miscellaneous</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-lbl">Description</label><textarea class="form-input form-textarea" placeholder="Describe the item, condition, date, notable characteristics..."></textarea></div>
-    <div class="form-row">
-      <div class="form-group"><label class="form-lbl">Location (City, State)</label><input type="text" class="form-input" placeholder="e.g. Tullytown, PA"></div>
-      <div class="form-group"><label class="form-lbl">Date Found / Acquired</label><input type="date" class="form-input"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-lbl">Upload Image (Optional)</label>
-      <div class="upload-area" onclick="document.getElementById('file-input').click()">
-        <div class="upload-icon">&#128206;</div>
-        <div class="upload-txt">Click to choose file or drag and drop</div>
-        <div style="font-size:0.8rem;color:#3d3528;margin-top:4px;">JPG, PNG, WEBP up to 10MB</div>
-      </div>
-      <input type="file" id="file-input" style="display:none" accept="image/*">
-    </div>
-    <button class="submit-btn">Submit Entry to Archive</button>
   </div>
+
+  <form id="submission-form" hidden>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label class="form-lbl" for="submit-name">
+          Your Name
+        </label>
+        <input type="text" id="submit-name"
+               name="name" class="form-input"
+               autocomplete="name"
+               placeholder="Full name" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-lbl" for="submit-email">
+          Email Address
+        </label>
+        <input type="email" id="submit-email"
+               name="email" class="form-input"
+               autocomplete="email"
+               placeholder="Email address" required>
+      </div>
+
+    </div>
+
+    <input type="hidden" id="submission-category"
+           name="category">
+
+    <div id="category-fields"></div>
+
+    <div id="location-fields" hidden>
+
+      <div class="form-group">
+        <label class="form-lbl" for="submit-location">
+          Location
+        </label>
+        <input type="text" id="submit-location"
+               name="location" class="form-input"
+               placeholder="City, region, country">
+      </div>
+
+      <div class="form-group">
+
+        <button type="button" id="capture-location"
+                class="btn-secondary">
+          &#8982; Capture Current Location
+        </button>
+
+        <p id="gps-status" class="submission-hint"
+           role="status">
+          Capture GPS coordinates from your device.
+        </p>
+
+        <input type="hidden" id="submit-latitude"
+               name="latitude">
+
+        <input type="hidden" id="submit-longitude"
+               name="longitude">
+
+        <input type="hidden" id="submit-accuracy"
+               name="accuracy">
+
+      </div>
+
+    </div>
+
+    <div class="form-group">
+      <label class="form-lbl" for="submit-date">
+        Date Documented
+      </label>
+      <input type="date" id="submit-date"
+             name="date" class="form-input" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-lbl" for="submit-observations">
+        Observations
+      </label>
+      <textarea id="submit-observations"
+                name="observations"
+                class="form-input form-textarea"
+                placeholder="Additional information..."></textarea>
+    </div>
+
+    <div class="form-group">
+
+      <label class="form-lbl">Photographs</label>
+
+      <label class="upload-area" for="file-input">
+
+        <div class="upload-icon">&#128247;</div>
+
+        <div class="upload-txt">
+          Add Photographs
+        </div>
+
+        <div class="submission-hint">
+          Camera or existing photographs
+        </div>
+
+      </label>
+
+      <input type="file" id="file-input"
+             name="photos" accept="image/*"
+             multiple hidden>
+
+      <div id="photo-preview"></div>
+
+    </div>
+
+    <p class="submission-hint">
+      All submissions are subject to SGA review.
+      Submission does not constitute authentication,
+      grading or official accession.
+    </p>
+
+    <button type="submit" class="submit-btn">
+      Submit for Review
+    </button>
+
+    <p id="submission-status" role="status"></p>
+
+  </form>
+
 </div>
 
+
 <script src="js/main.js"></script>
+<script src="js/submit.js"></script>
 </body>
 </html>
